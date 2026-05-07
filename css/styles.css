@@ -127,6 +127,7 @@ a {
 /* HERO */
 
 .hero {
+  isolation: isolate;
   position: relative;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.9);
@@ -166,6 +167,8 @@ a {
   filter: blur(14px);
   opacity: 0.9;
   animation: slowRotate 18s linear infinite;
+  pointer-events: none;
+  z-index: 0;
 }
 
 @keyframes slowRotate {
@@ -1088,3 +1091,4 @@ li {
     min-height: 260px;
   }
 }
+

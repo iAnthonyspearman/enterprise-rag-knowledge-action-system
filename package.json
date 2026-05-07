@@ -1,0 +1,21 @@
+{
+  "name": "enterprise-rag-knowledge-action-system",
+  "version": "1.0.0",
+  "description": "A RAG-powered AI workflow engine that turns trusted business knowledge into grounded answers, action items, risk flags, and export-ready reports.",
+  "main": "index.html",
+  "scripts": {
+    "start": "echo Static Vercel project ready"
+  },
+  "keywords": [
+    "AI",
+    "RAG",
+    "OpenAI",
+    "Vercel",
+    "Knowledge Management",
+    "AI Solutions Engineering",
+    "Business Automation"
+  ],
+  "author": "Anthony Spearman",
+  "license": "MIT",
+  "dependencies": {}
+}

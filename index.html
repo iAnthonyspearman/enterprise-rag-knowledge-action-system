@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Enterprise RAG Knowledge Action System</title>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <nav class="nav">
+        <div class="brand">
+          <div class="brand-mark">RAG</div>
+          <div>
+            <p class="eyebrow">AI Solutions Engineering Portfolio</p>
+            <h1>Enterprise RAG Knowledge Action System</h1>
+          </div>
+        </div>
+
+        <div class="nav-status">
+          <span class="status-dot"></span>
+          Knowledge becomes action
+        </div>
+      </nav>
+
+      <section class="hero-grid">
+        <div class="hero-copy">
+          <p class="section-kicker">Project 4 / Enterprise AI Demo</p>
+          <h2>Turn trusted business knowledge into grounded answers, action items, risk flags, and executive-ready reports.</h2>
+          <p>
+            This system demonstrates a RAG-style workflow where business knowledge is used first,
+            then AI generates a grounded answer and converts that answer into structured business execution.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#workspace" class="primary-button">Launch Workspace</a>
+            <button id="useDemoBtn" class="secondary-button">Use Demo</button>
+            <button id="loadExampleBtn" class="secondary-button">Load Example Only</button>
+          </div>
+        </div>
+
+        <div class="system-card">
+          <p class="card-label">System Flow</p>
+          <div class="flow-step">1. Knowledge Intake</div>
+          <div class="flow-line"></div>
+          <div class="flow-step">2. Context Retrieval</div>
+          <div class="flow-line"></div>
+          <div class="flow-step">3. Grounded Answer</div>
+          <div class="flow-line"></div>
+          <div class="flow-step">4. Action Center</div>
+        </div>
+      </section>
+    </header>
+
+    <main id="workspace" class="workspace">
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Agent Purpose Layer</p>
+            <h3>What Each Agent Is Responsible For</h3>
+          </div>
+          <span class="panel-badge">Transparent AI Workflow</span>
+        </div>
+
+        <div class="agent-purpose-grid">
+          <article class="agent-purpose-card">
+            <span class="agent-icon">01</span>
+            <h4>Context Retrieval Agent</h4>
+            <p>Finds the most relevant business knowledge before the AI answers.</p>
+          </article>
+
+          <article class="agent-purpose-card">
+            <span class="agent-icon">02</span>
+            <h4>Source Review Agent</h4>
+            <p>Checks what evidence supports the answer and prepares source snippets.</p>
+          </article>
+
+          <article class="agent-purpose-card">
+            <span class="agent-icon">03</span>
+            <h4>Insight Agent</h4>
+            <p>Turns raw knowledge into business meaning, patterns, and key insights.</p>
+          </article>
+
+          <article class="agent-purpose-card">
+            <span class="agent-icon">04</span>
+            <h4>Risk Agent</h4>
+            <p>Flags operational risks, missing information, and weak points in execution.</p>
+          </article>
+
+          <article class="agent-purpose-card">
+            <span class="agent-icon">05</span>
+            <h4>Action Agent</h4>
+            <p>Converts the answer into recommended actions and follow-up tasks.</p>
+          </article>
+
+          <article class="agent-purpose-card">
+            <span class="agent-icon">06</span>
+            <h4>Communication Agent</h4>
+            <p>Drafts a professional business note that can be shared with stakeholders.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel input-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Knowledge Input Panel</p>
+            <h3>Trusted Business Knowledge</h3>
+          </div>
+          <span class="panel-badge">Source Controlled</span>
+        </div>
+
+        <textarea id="knowledgeInput" placeholder="Paste company knowledge, policies, project notes, meeting notes, service procedures, sales notes, or internal documentation here..."></textarea>
+
+        <div class="question-box">
+          <label for="questionInput">Ask the Knowledge Base</label>
+          <input id="questionInput" type="text" placeholder="Example: What actions should we take based on this knowledge?" />
+        </div>
+
+        <button id="analyzeBtn" class="primary-button full-width">Run RAG Analysis</button>
+        <p id="statusText" class="status-text">Ready for knowledge input.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Agent Status Timeline</p>
+            <h3>What The System Has Done</h3>
+          </div>
+          <span class="panel-badge">Execution Trace</span>
+        </div>
+
+        <div id="agentStatusTimeline" class="agent-timeline">
+          <div class="timeline-step waiting">
+            <span>1</span>
+            <div>
+              <strong>Waiting for knowledge</strong>
+              <p>The system is ready to retrieve context.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel output-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Grounded Output</p>
+            <h3>Answer + Actions</h3>
+          </div>
+          <button id="copyReportBtn" class="small-button">Copy Report</button>
+        </div>
+
+        <div class="output-grid">
+          <article class="result-card large">
+            <p class="card-label">Grounded Answer</p>
+            <div id="groundedAnswer" class="result-text empty-state">
+              Run the system to generate a grounded answer.
+            </div>
+          </article>
+
+          <article class="result-card">
+            <p class="card-label">Confidence</p>
+            <div id="confidenceLevel" class="metric-value">--</div>
+          </article>
+
+          <article class="result-card">
+            <p class="card-label">Executive Summary</p>
+            <div id="executiveSummary" class="result-text empty-state">
+              Waiting for analysis.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Retrieved Context Panel</p>
+            <h3>Source Snippets</h3>
+          </div>
+        </div>
+        <div id="sourceSnippets" class="stack-list empty-state">
+          Source snippets will appear here.
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Business Intelligence</p>
+            <h3>Insights, Actions, Tasks, and Risks</h3>
+          </div>
+        </div>
+
+        <div class="four-grid">
+          <div class="mini-board">
+            <h4>Key Insights</h4>
+            <ul id="keyInsights"></ul>
+          </div>
+
+          <div class="mini-board">
+            <h4>Recommended Actions</h4>
+            <ul id="recommendedActions"></ul>
+          </div>
+
+          <div class="mini-board">
+            <h4>Follow-Up Tasks</h4>
+            <ul id="followUpTasks"></ul>
+          </div>
+
+          <div class="mini-board risk-board">
+            <h4>Risk Flags</h4>
+            <ul id="riskFlags"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel two-column">
+        <div>
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Communication Agent</p>
+              <h3>Business Note Draft</h3>
+            </div>
+          </div>
+          <div id="businessNote" class="note-box empty-state">
+            Business note will appear here.
+          </div>
+        </div>
+
+        <div>
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Agent Activity Log</p>
+              <h3>Detailed Agent Workflow</h3>
+            </div>
+          </div>
+          <div id="agentActivityLog" class="activity-log empty-state">
+            Agent activity will appear here.
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Session History</p>
+            <h3>Saved Reports</h3>
+          </div>
+          <button id="clearHistoryBtn" class="small-button danger">Clear History</button>
+        </div>
+        <div id="sessionHistory" class="history-list empty-state">
+          No saved reports yet.
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/main.js"></script>
+</body>
+</html>

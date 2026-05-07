@@ -29,33 +29,63 @@
       <section class="hero-grid">
         <div class="hero-copy">
           <p class="section-kicker">Project 4 / Enterprise AI Demo</p>
-          <h2>Turn trusted business knowledge into grounded answers, action items, risk flags, and executive-ready reports.</h2>
+          <h2>Turn trusted business knowledge into grounded answers, action items, risk flags, and executive-ready messages.</h2>
           <p>
-            This system demonstrates a RAG-style workflow where business knowledge is used first,
-            then AI generates a grounded answer and converts that answer into structured business execution.
+            This system demonstrates the next level after workflow orchestration: the AI uses trusted knowledge first,
+            shows supporting evidence, then converts the answer into business execution.
           </p>
 
           <div class="hero-actions">
-            <a href="#workspace" class="primary-button">Launch Workspace</a>
+            <a href="#knowledgePanel" class="primary-button">Launch Workspace</a>
             <button id="useDemoBtn" class="secondary-button">Use Demo</button>
             <button id="loadExampleBtn" class="secondary-button">Load Example Only</button>
           </div>
         </div>
 
         <div class="system-card">
-          <p class="card-label">System Flow</p>
-          <div class="flow-step">1. Knowledge Intake</div>
+          <p class="card-label">Next-Level System Flow</p>
+          <div class="flow-step">1. Trusted Knowledge</div>
           <div class="flow-line"></div>
-          <div class="flow-step">2. Context Retrieval</div>
+          <div class="flow-step">2. Retrieved Evidence</div>
           <div class="flow-line"></div>
           <div class="flow-step">3. Grounded Answer</div>
           <div class="flow-line"></div>
-          <div class="flow-step">4. Action Center</div>
+          <div class="flow-step">4. Action + Message</div>
         </div>
       </section>
     </header>
 
     <main id="workspace" class="workspace">
+      <section class="panel upgrade-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Why This Is Next Level</p>
+            <h3>From Workflow Planning to Knowledge-Grounded Execution</h3>
+          </div>
+          <span class="panel-badge">RAG Upgrade</span>
+        </div>
+
+        <div class="upgrade-grid">
+          <article>
+            <span>Project 3</span>
+            <h4>AI Workflow Orchestrator</h4>
+            <p>Turns a business goal into a structured workflow plan.</p>
+          </article>
+
+          <article class="upgrade-arrow">
+            <span>Growth</span>
+            <h4>→</h4>
+            <p>The system now uses trusted knowledge before creating the answer.</p>
+          </article>
+
+          <article>
+            <span>Project 4</span>
+            <h4>Enterprise RAG Knowledge Action System</h4>
+            <p>Turns business knowledge into evidence-backed answers, actions, risks, and messages.</p>
+          </article>
+        </div>
+      </section>
+
       <section class="panel">
         <div class="panel-heading">
           <div>
@@ -99,21 +129,21 @@
           <article class="agent-purpose-card">
             <span class="agent-icon">06</span>
             <h4>Communication Agent</h4>
-            <p>Drafts a professional business note that can be shared with stakeholders.</p>
+            <p>Drafts a professional email or business note for stakeholders.</p>
           </article>
         </div>
       </section>
 
-      <section class="panel input-panel">
+      <section id="knowledgePanel" class="panel input-panel">
         <div class="panel-heading">
           <div>
             <p class="section-kicker">Knowledge Input Panel</p>
             <h3>Trusted Business Knowledge</h3>
           </div>
-          <span class="panel-badge">Source Controlled</span>
+          <span class="panel-badge">Trusted Knowledge Input</span>
         </div>
 
-        <textarea id="knowledgeInput" placeholder="Paste company knowledge, policies, project notes, meeting notes, service procedures, sales notes, or internal documentation here..."></textarea>
+        <textarea id="knowledgeInput" placeholder="Paste your own company information, policy, meeting notes, project details, sales notes, customer issue, or internal documentation here. The RAG analysis will use only this knowledge as the source."></textarea>
 
         <div class="question-box">
           <label for="questionInput">Ask the Knowledge Base</label>
@@ -127,28 +157,47 @@
       <section class="panel">
         <div class="panel-heading">
           <div>
+            <p class="section-kicker">Before → After Transformation</p>
+            <h3>How Knowledge Becomes Execution</h3>
+          </div>
+          <span class="panel-badge">Business Conversion</span>
+        </div>
+
+        <div class="transformation-grid">
+          <article>
+            <p class="card-label">Before</p>
+            <div id="beforeState" class="result-text empty-state">Raw business knowledge will appear here.</div>
+          </article>
+
+          <article>
+            <p class="card-label">Retrieved Evidence</p>
+            <div id="retrievedEvidence" class="result-text empty-state">Relevant context will appear here.</div>
+          </article>
+
+          <article>
+            <p class="card-label">After</p>
+            <div id="afterState" class="result-text empty-state">Action-ready output will appear here.</div>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
             <p class="section-kicker">Agent Status Timeline</p>
             <h3>What The System Has Done</h3>
           </div>
           <span class="panel-badge">Execution Trace</span>
         </div>
 
-        <div id="agentStatusTimeline" class="agent-timeline">
-          <div class="timeline-step waiting">
-            <span>1</span>
-            <div>
-              <strong>Waiting for knowledge</strong>
-              <p>The system is ready to retrieve context.</p>
-            </div>
-          </div>
-        </div>
+        <div id="agentStatusTimeline" class="agent-timeline"></div>
       </section>
 
       <section class="panel output-panel">
         <div class="panel-heading">
           <div>
             <p class="section-kicker">Grounded Output</p>
-            <h3>Answer + Actions</h3>
+            <h3>Answer + Executive Summary</h3>
           </div>
           <button id="copyReportBtn" class="small-button">Copy Report</button>
         </div>
@@ -157,7 +206,7 @@
           <article class="result-card large">
             <p class="card-label">Grounded Answer</p>
             <div id="groundedAnswer" class="result-text empty-state">
-              Run the system to generate a grounded answer.
+              Paste knowledge or press Use Demo to generate a grounded answer.
             </div>
           </article>
 
@@ -169,7 +218,7 @@
           <article class="result-card">
             <p class="card-label">Executive Summary</p>
             <div id="executiveSummary" class="result-text empty-state">
-              Waiting for analysis.
+              Analysis summary will appear here.
             </div>
           </article>
         </div>
@@ -179,11 +228,24 @@
         <div class="panel-heading">
           <div>
             <p class="section-kicker">Retrieved Context Panel</p>
-            <h3>Source Snippets</h3>
+            <h3>Source Snippets + Evidence Tags</h3>
           </div>
         </div>
-        <div id="sourceSnippets" class="stack-list empty-state">
-          Source snippets will appear here.
+
+        <div class="two-column">
+          <div>
+            <h4>Source Snippets</h4>
+            <div id="sourceSnippets" class="stack-list empty-state">
+              Source snippets will appear here after analysis.
+            </div>
+          </div>
+
+          <div>
+            <h4>Evidence Tags</h4>
+            <div id="evidenceTags" class="stack-list empty-state">
+              Evidence tags will appear here after analysis.
+            </div>
+          </div>
         </div>
       </section>
 
@@ -218,6 +280,20 @@
         </div>
       </section>
 
+      <section class="panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">Action Center</p>
+            <h3>Execution-Ready Tasks</h3>
+          </div>
+          <span class="panel-badge">Human Review Ready</span>
+        </div>
+
+        <div id="actionCenter" class="action-center empty-state">
+          Action cards will appear here after analysis.
+        </div>
+      </section>
+
       <section class="panel two-column">
         <div>
           <div class="panel-heading">
@@ -227,10 +303,24 @@
             </div>
           </div>
           <div id="businessNote" class="note-box empty-state">
-            Business note will appear here.
+            Business note will appear here after analysis.
           </div>
         </div>
 
+        <div>
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Stakeholder Message</p>
+              <h3>Email Draft</h3>
+            </div>
+          </div>
+          <div id="emailDraft" class="note-box empty-state">
+            Email draft will appear here after analysis.
+          </div>
+        </div>
+      </section>
+
+      <section class="panel two-column">
         <div>
           <div class="panel-heading">
             <div>
@@ -239,21 +329,21 @@
             </div>
           </div>
           <div id="agentActivityLog" class="activity-log empty-state">
-            Agent activity will appear here.
+            Agent activity will appear here after analysis.
           </div>
         </div>
-      </section>
 
-      <section class="panel">
-        <div class="panel-heading">
-          <div>
-            <p class="section-kicker">Session History</p>
-            <h3>Saved Reports</h3>
+        <div>
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Session History</p>
+              <h3>Saved Reports</h3>
+            </div>
+            <button id="clearHistoryBtn" class="small-button danger">Clear History</button>
           </div>
-          <button id="clearHistoryBtn" class="small-button danger">Clear History</button>
-        </div>
-        <div id="sessionHistory" class="history-list empty-state">
-          No saved reports yet.
+          <div id="sessionHistory" class="history-list empty-state">
+            No saved reports yet.
+          </div>
         </div>
       </section>
     </main>

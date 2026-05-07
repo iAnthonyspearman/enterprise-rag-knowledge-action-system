@@ -62,6 +62,42 @@ Success Metrics:
 
 const exampleQuestion = "What should the company do to turn this knowledge into better client service and business execution?";
 
+const waitingTimeline = [
+  ["Waiting for Knowledge", "Paste business knowledge or press Use Demo to load sample content.", "waiting"],
+  ["Context Retrieval", "The system will retrieve relevant evidence from the knowledge base.", "waiting"],
+  ["Source Review", "The system will identify supporting snippets.", "waiting"],
+  ["Insight Creation", "The system will create business insights.", "waiting"],
+  ["Risk Review", "The system will flag operational risks.", "waiting"],
+  ["Action Generation", "The system will create tasks, notes, and stakeholder messages.", "waiting"]
+];
+
+const readyTimeline = [
+  ["Knowledge Loaded", "Knowledge is now loaded into the input box.", "active"],
+  ["Ready for Analysis", "Press Run RAG Analysis to generate the grounded output.", "active"],
+  ["Source Review Pending", "Source snippets will be created after analysis.", "waiting"],
+  ["Insight Creation Pending", "Insights will be created after analysis.", "waiting"],
+  ["Risk Review Pending", "Risks will be flagged after analysis.", "waiting"],
+  ["Action Generation Pending", "Actions and messages will be created after analysis.", "waiting"]
+];
+
+const loadingTimeline = [
+  ["Reading Knowledge", "The system is reviewing the trusted knowledge.", "active"],
+  ["Retrieving Context", "Relevant evidence is being selected.", "active"],
+  ["Reviewing Sources", "Source snippets are being checked.", "active"],
+  ["Creating Insights", "Business meaning is being extracted.", "active"],
+  ["Flagging Risks", "Operational risks are being reviewed.", "active"],
+  ["Building Actions", "Tasks, notes, and messages are being created.", "active"]
+];
+
+const completeTimeline = [
+  ["Knowledge Ready", "Business knowledge was loaded.", "complete"],
+  ["Context Retrieved", "Relevant evidence was selected.", "complete"],
+  ["Sources Reviewed", "Supporting snippets were identified.", "complete"],
+  ["Insights Created", "Business insights were generated.", "complete"],
+  ["Risks Flagged", "Operational risks were identified.", "complete"],
+  ["Actions Generated", "Tasks, notes, and messages were created.", "complete"]
+];
+
 const demoPreviewReport = {
   groundedAnswer:
     "Meridian Training Partners should centralize its scattered course, client, payment, and training partner knowledge into a trusted RAG-powered knowledge workflow. The company’s core issue is that business information is spread across too many places, which causes inconsistent answers, slower responses, and missed follow-up opportunities.",
@@ -196,33 +232,6 @@ const demoPreviewReport = {
     "The company should use a RAG-powered knowledge workflow to turn scattered business information into grounded answers, action items, risk flags, and stakeholder-ready communication."
 };
 
-const waitingTimeline = [
-  ["Waiting for Knowledge", "Paste business knowledge or press Use Demo.", "waiting"],
-  ["Context Retrieval", "The system will retrieve relevant evidence.", "waiting"],
-  ["Source Review", "The system will identify supporting snippets.", "waiting"],
-  ["Insight Creation", "The system will create business insights.", "waiting"],
-  ["Risk Review", "The system will flag operational risks.", "waiting"],
-  ["Action Generation", "The system will create tasks and messages.", "waiting"]
-];
-
-const loadingTimeline = [
-  ["Reading Knowledge", "The system is reviewing the trusted knowledge.", "active"],
-  ["Retrieving Context", "Relevant evidence is being selected.", "active"],
-  ["Reviewing Sources", "Source snippets are being checked.", "active"],
-  ["Creating Insights", "Business meaning is being extracted.", "active"],
-  ["Flagging Risks", "Operational risks are being reviewed.", "active"],
-  ["Building Actions", "Tasks and messages are being created.", "active"]
-];
-
-const completeTimeline = [
-  ["Knowledge Ready", "Business knowledge was loaded.", "complete"],
-  ["Context Retrieved", "Relevant evidence was selected.", "complete"],
-  ["Sources Reviewed", "Supporting snippets were identified.", "complete"],
-  ["Insights Created", "Business insights were generated.", "complete"],
-  ["Risks Flagged", "Operational risks were identified.", "complete"],
-  ["Actions Generated", "Tasks, notes, and messages were created.", "complete"]
-];
-
 function safeArray(value) {
   return Array.isArray(value) ? value : [];
 }
@@ -236,29 +245,84 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+function normalizeKnowledgeText(text) {
+  if (!text) return "";
+
+  let cleaned = text
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/\t/g, "  ")
+    .replace(/\u00A0/g, " ")
+    .replace(/[ ]{3,}/g, "  ")
+    .trim();
+
+  const hasLineBreaks = cleaned.includes("\n");
+
+  if (!hasLineBreaks) {
+    cleaned = cleaned
+      .replace(/\s+(Company:)/gi, "\n\n$1")
+      .replace(/\s+(Business Context:)/gi, "\n\n$1")
+      .replace(/\s+(Current Situation:)/gi, "\n\n$1")
+      .replace(/\s+(Problem:)/gi, "\n\n$1")
+      .replace(/\s+(Goal:)/gi, "\n\n$1")
+      .replace(/\s+(Known Requirements:)/gi, "\n\n$1")
+      .replace(/\s+(Requirements:)/gi, "\n\n$1")
+      .replace(/\s+(Risks:)/gi, "\n\n$1")
+      .replace(/\s+(Success Metrics:)/gi, "\n\n$1")
+      .replace(/\s+(Customer Issue:)/gi, "\n\n$1")
+      .replace(/\s+(Sales Notes:)/gi, "\n\n$1")
+      .replace(/\s+(Meeting Notes:)/gi, "\n\n$1")
+      .replace(/\s+(- )/g, "\n$1")
+      .replace(/\s+(\d+\.)/g, "\n$1");
+  }
+
+  return cleaned;
+}
+
+function insertTextIntoKnowledgeBox(text) {
+  if (!knowledgeInput) return;
+
+  const cleanedText = normalizeKnowledgeText(text);
+  const start = knowledgeInput.selectionStart ?? knowledgeInput.value.length;
+  const end = knowledgeInput.selectionEnd ?? knowledgeInput.value.length;
+
+  const before = knowledgeInput.value.slice(0, start);
+  const after = knowledgeInput.value.slice(end);
+
+  knowledgeInput.value = `${before}${cleanedText}${after}`;
+  const cursorPosition = before.length + cleanedText.length;
+  knowledgeInput.selectionStart = cursorPosition;
+  knowledgeInput.selectionEnd = cursorPosition;
+
+  knowledgeInput.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function handleKnowledgePaste(event) {
+  if (!knowledgeInput) return;
+
+  event.preventDefault();
+
+  const clipboardText = event.clipboardData?.getData("text/plain") || "";
+  insertTextIntoKnowledgeBox(clipboardText);
+
+  clearGeneratedOutput();
+  renderTimeline(readyTimeline);
+
+  if (statusText) {
+    statusText.textContent = "Knowledge pasted successfully. Type a question, then press Run RAG Analysis.";
+  }
+}
+
 function setText(element, value, fallback = "") {
   if (!element) return;
   element.textContent = value || fallback;
   element.classList.remove("empty-state");
 }
 
-function setLoading(isLoading) {
-  if (analyzeBtn) {
-    analyzeBtn.disabled = isLoading;
-    analyzeBtn.textContent = isLoading ? "Running RAG Analysis..." : "Run RAG Analysis";
-  }
-
-  if (useDemoBtn) useDemoBtn.disabled = isLoading;
-  if (loadExampleBtn) loadExampleBtn.disabled = isLoading;
-
-  if (isLoading) renderTimeline(loadingTimeline);
-
-  setText(
-    statusText,
-    isLoading
-      ? "Retrieving context, reviewing sources, and generating actions..."
-      : "Ready for knowledge input."
-  );
+function setEmptyText(element, value) {
+  if (!element) return;
+  element.textContent = value;
+  element.classList.add("empty-state");
 }
 
 function renderTimeline(steps) {
@@ -282,6 +346,26 @@ function renderTimeline(steps) {
 
     agentStatusTimeline.appendChild(card);
   });
+}
+
+function setLoading(isLoading) {
+  if (analyzeBtn) {
+    analyzeBtn.disabled = isLoading;
+    analyzeBtn.textContent = isLoading ? "Running RAG Analysis..." : "Run RAG Analysis";
+  }
+
+  if (useDemoBtn) useDemoBtn.disabled = isLoading;
+  if (loadExampleBtn) loadExampleBtn.disabled = isLoading;
+
+  if (isLoading) {
+    renderTimeline(loadingTimeline);
+  }
+
+  if (statusText) {
+    statusText.textContent = isLoading
+      ? "Retrieving context, reviewing sources, and generating actions..."
+      : "Ready for knowledge input.";
+  }
 }
 
 function renderList(element, items) {
@@ -364,6 +448,7 @@ function renderReport(report, shouldSave = true) {
   latestReport = report;
 
   const map = report.transformationMap || {};
+
   setText(beforeState, map.before, "Before state not provided.");
   setText(retrievedEvidence, map.retrievedEvidence, "Retrieved evidence not provided.");
   setText(afterState, map.after, "After state not provided.");
@@ -408,8 +493,33 @@ function renderReport(report, shouldSave = true) {
   if (shouldSave) {
     saveReport(report);
     renderHistory();
-    setText(statusText, "RAG analysis complete. Report saved to session history.");
+    if (statusText) statusText.textContent = "RAG analysis complete. Report saved to session history.";
   }
+}
+
+function clearGeneratedOutput() {
+  latestReport = null;
+
+  setEmptyText(beforeState, "Raw business knowledge will appear here after analysis.");
+  setEmptyText(retrievedEvidence, "Relevant context will appear here after analysis.");
+  setEmptyText(afterState, "Action-ready output will appear here after analysis.");
+
+  setEmptyText(groundedAnswer, "Press Run RAG Analysis to generate a grounded answer.");
+  setText(confidenceLevel, "--");
+  setEmptyText(executiveSummary, "Executive summary will appear here after analysis.");
+
+  setEmptyText(sourceSnippets, "Source snippets will appear here after analysis.");
+  setEmptyText(evidenceTags, "Evidence tags will appear here after analysis.");
+
+  if (keyInsights) keyInsights.innerHTML = "";
+  if (recommendedActions) recommendedActions.innerHTML = "";
+  if (followUpTasks) followUpTasks.innerHTML = "";
+  if (riskFlags) riskFlags.innerHTML = "";
+
+  setEmptyText(actionCenter, "Action cards will appear here after analysis.");
+  setEmptyText(businessNote, "Business note will appear here after analysis.");
+  setEmptyText(emailDraft, "Email draft will appear here after analysis.");
+  setEmptyText(agentActivityLog, "Agent activity will appear here after analysis.");
 }
 
 async function runAnalysis() {
@@ -417,7 +527,9 @@ async function runAnalysis() {
   const question = questionInput?.value.trim();
 
   if (!knowledge || !question) {
-    setText(statusText, "Please enter both trusted knowledge and a question.");
+    if (statusText) {
+      statusText.textContent = "Paste trusted knowledge and type a question before running the RAG analysis.";
+    }
     return;
   }
 
@@ -444,8 +556,12 @@ async function runAnalysis() {
     renderReport(data, true);
   } catch (error) {
     console.error(error);
-    setText(statusText, `Error: ${error.message}`);
-    renderReport(demoPreviewReport, false);
+
+    if (statusText) {
+      statusText.textContent = `Error: ${error.message}. Check the OpenAI key or Vercel environment variable.`;
+    }
+
+    renderTimeline(waitingTimeline);
   } finally {
     setLoading(false);
   }
@@ -529,16 +645,16 @@ ${email.body || ""}
 async function copyReport() {
   try {
     await navigator.clipboard.writeText(buildPlainTextReport());
-    setText(statusText, "Report copied to clipboard.");
+    if (statusText) statusText.textContent = "Report copied to clipboard.";
   } catch (error) {
-    setText(statusText, "Could not copy report.");
+    if (statusText) statusText.textContent = "Could not copy report.";
   }
 }
 
 function clearHistory() {
   localStorage.removeItem("ragReports");
   renderHistory();
-  setText(statusText, "Session history cleared.");
+  if (statusText) statusText.textContent = "Session history cleared.";
 }
 
 function loadExample() {
@@ -546,14 +662,10 @@ function loadExample() {
   if (questionInput) questionInput.value = exampleQuestion;
 
   renderReport(demoPreviewReport, false);
-  setText(statusText, "Example loaded with sample outcome. Use Demo runs the live AI version.");
-}
 
-async function useDemo() {
-  if (knowledgeInput) knowledgeInput.value = exampleKnowledge.trim();
-  if (questionInput) questionInput.value = exampleQuestion;
-
-  setText(statusText, "Demo loaded. Running live RAG analysis...");
+  if (statusText) {
+    statusText.textContent = "Example loaded with sample outcome. This shows what the system can produce.";
+  }
 
   if (knowledgeInput) {
     knowledgeInput.scrollIntoView({
@@ -561,23 +673,45 @@ async function useDemo() {
       block: "center"
     });
   }
-
-  await runAnalysis();
 }
 
-function resetOutputState() {
+function useDemo() {
+  if (knowledgeInput) knowledgeInput.value = exampleKnowledge.trim();
+  if (questionInput) questionInput.value = exampleQuestion;
+
+  clearGeneratedOutput();
+  renderTimeline(readyTimeline);
+
+  if (statusText) {
+    statusText.textContent = "Demo knowledge loaded. Press Run RAG Analysis to generate the output.";
+  }
+
+  if (knowledgeInput) {
+    knowledgeInput.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+  }
+}
+
+function resetPageOnOpen() {
   if (knowledgeInput) knowledgeInput.value = "";
   if (questionInput) questionInput.value = "";
 
+  clearGeneratedOutput();
   renderTimeline(waitingTimeline);
   renderHistory();
-  setText(statusText, "Ready for knowledge input. Press Use Demo or paste your own knowledge.");
+
+  if (statusText) {
+    statusText.textContent = "Ready for knowledge input. Press Use Demo or paste your own company knowledge.";
+  }
 }
 
+if (knowledgeInput) knowledgeInput.addEventListener("paste", handleKnowledgePaste);
 if (analyzeBtn) analyzeBtn.addEventListener("click", runAnalysis);
 if (loadExampleBtn) loadExampleBtn.addEventListener("click", loadExample);
 if (useDemoBtn) useDemoBtn.addEventListener("click", useDemo);
 if (copyReportBtn) copyReportBtn.addEventListener("click", copyReport);
 if (clearHistoryBtn) clearHistoryBtn.addEventListener("click", clearHistory);
 
-resetOutputState();
+resetPageOnOpen();

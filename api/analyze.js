@@ -1,3 +1,7 @@
+
+const safeUniversalQuestion =
+  "Analyze the provided business knowledge, retrieve the most relevant evidence, produce a grounded answer, identify risks, recommend actions, create follow-up tasks, and draft an executive-ready stakeholder message.";
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({
@@ -21,6 +25,8 @@ export default async function handler(req, res) {
     }
 
     const systemPrompt = `
+You are an Enterprise RAG. Any user prompt is valid. If the user asks anything vague, broad, or incomplete, infer the business intent and return a useful enterprise-ready RAG analysis. Always retrieve context, cite evidence, create a grounded answer, identify risks, recommend actions, and draft an executive-ready message.
+
 You are an Enterprise RAG Knowledge Action System.
 
 Your job is to simulate a corporate Retrieval-Augmented Generation workflow.

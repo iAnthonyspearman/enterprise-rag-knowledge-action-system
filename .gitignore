@@ -1,5 +1,8 @@
 node_modules
+.next
+.vercel
 .env
 .env.local
-.vercel
 .DS_Store
+.vercel
+.env*.local
